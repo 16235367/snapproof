@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — SnapProof</title>
+  <style>
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0e14; color: #e2e8f0; line-height: 1.7;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px 72px; }
+    a { color: #38bdf8; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    h2 { margin-top: 32px; font-size: 1.25rem; color: #f8fafc; }
+    p, li { color: #cbd5e1; }
+    .meta { color: #94a3b8; font-size: 0.92rem; margin-bottom: 28px; }
+    .box { background: #131823; border: 1px solid #253047; border-radius: 12px; padding: 18px 20px; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="index.html">← Back to SnapProof</a></p>
+    <h1>Privacy Policy</h1>
+    <div class="meta">Effective Date: December 11, 2026 · Applies to SnapProof Browser Extension (Chrome / Edge)</div>
+
+    <div class="box">
+      <strong>Short version:</strong> SnapProof collects, transmits, sells, or shares <strong>zero</strong> user data. Everything happens 100% locally inside your browser.
+    </div>
+
+    <h2>1. Data Collection &amp; Network Transmission</h2>
+    <p>SnapProof does not operate a backend server, analytics service, crash telemetry endpoint, or user account system. Screenshots, URLs, page titles, annotations, reproduction steps, and exported ZIP files never leave your device.</p>
+
+    <h2>2. Permissions Used &amp; Why</h2>
+    <ul>
+      <li><code>activeTab</code>: Used strictly when you explicitly click the extension to capture the currently visible viewport and read the active tab's URL and title. SnapProof never accesses tabs in the background.</li>
+      <li><code>storage</code>: Used to pass a newly captured frame temporarily via in-memory <code>chrome.storage.session</code> to the workspace tab (and cleared immediately upon load), and to store your language preference and offline Pro license key locally.</li>
+    </ul>
+
+    <h2>3. Redaction &amp; Local Draft Storage</h2>
+    <ul>
+      <li>By default, SnapProof strips URL query parameters and hash fragments before display and export to reduce accidental token leakage.</li>
+      <li>Solid redaction boxes are rasterized directly into the exported PNG pixels. Exported ZIP files do not contain original unredacted images or undo layers.</li>
+      <li>Draft evidence saved for session recovery is stored locally in your browser's IndexedDB only after redaction rasterization, and can be permanently cleared at any time with one click.</li>
+    </ul>
+
+    <h2>4. Payments &amp; Pro Licensing</h2>
+    <p>Optional Pro licenses are purchased through a third-party Merchant of Record (such as Gumroad). Payment processing and receipts are governed by that platform's privacy policy. Inside SnapProof, Pro activation verifies an offline Ed25519 cryptographic license key locally with zero network calls.</p>
+
+    <h2>5. Contact</h2>
+    <p>If you have questions about this Privacy Policy, please reach out via the support email listed on the SnapProof Chrome Web Store listing.</p>
+  </div>
+</body>
+</html>

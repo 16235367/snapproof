@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapProof — Zero-Upload Redacted Bug Evidence Pack for Chrome &amp; Edge</title>
+  <meta name="description" content="Capture visible browser tabs, burn irreversible pixel redactions, strip sensitive URL query tokens, and export offline HTML + PNG + JSON bug evidence ZIPs with SHA-256 checksums. No account, no cloud, no subscription." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #253047;
+      --text: #eef2f9;
+      --muted: #9aa7bd;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #14223a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid; place-items: center; color: #05101c; font-weight: 900; font-size: 0.95rem;
+    }
+    nav { display: flex; gap: 20px; align-items: center; font-size: 0.95rem; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+    }
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 999px;
+      padding: 6px 14px; font-size: 0.85rem; font-weight: 600; margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.4rem); line-height: 1.15; letter-spacing: -0.03em;
+      margin: 0 auto 20px; max-width: 820px;
+    }
+    .hero p { color: var(--muted); font-size: 1.12rem; max-width: 680px; margin: 0 auto 32px; }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 10px; font-weight: 600; font-size: 1rem;
+      border: 1px solid transparent; transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #051320; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .trust-bar {
+      margin-top: 34px; display: flex; justify-content: center; gap: 22px; flex-wrap: wrap;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    .trust-bar span::before { content: "✓ "; color: var(--accent-2); font-weight: 700; }
+
+    .mock-card {
+      margin: 48px auto 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; text-align: left;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .mock-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .mock-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0; }
+    .mock-canvas { padding: 24px; border-right: 1px solid var(--border); }
+    .mock-screen {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem;
+    }
+    .redacted-bar {
+      display: inline-block; background: #020617; color: #020617; border: 1px dashed #38bdf8;
+      padding: 0 10px; border-radius: 4px; user-select: none;
+    }
+    .highlight-row {
+      margin-top: 12px; padding: 10px; border: 2px solid #f43f5e; border-radius: 8px;
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .mock-meta { padding: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem; }
+    .kv { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .kv b { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kv code { color: #86efac; word-break: break-all; font-size: 0.82rem; }
+
+    section { padding: 64px 0; }
+    h2 { font-size: 1.85rem; margin: 0 0 12px; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); margin: 0 0 32px; max-width: 680px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column;
+    }
+    .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
+    .price { font-size: 2.3rem; font-weight: 800; margin: 10px 0 4px; }
+    .price small { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+    .checklist { list-style: none; padding: 0; margin: 18px 0 26px; display: grid; gap: 10px; color: var(--muted); font-size: 0.94rem; }
+    .checklist li::before { content: "✓ "; color: var(--accent-2); font-weight: 700; }
+
+    .faq { display: grid; gap: 14px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 20px;
+    }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { color: var(--muted); margin: 10px 0 0; font-size: 0.94rem; }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.07); padding: 34px 0 48px;
+      color: var(--muted); font-size: 0.9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .mock-grid { grid-template-columns: 1fr; }
+      .mock-canvas { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <span>SnapProof</span>
+      </div>
+      <nav>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#pricing" data-i18n="navPricing">Pricing</a>
+        <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+        <button class="lang-btn" id="langToggle" type="button">中文</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="pill" data-i18n="pill">100% Offline Chrome &amp; Edge Extension · Zero Cloud Upload</div>
+        <h1 data-i18n="heroTitle">Ship clean, redacted bug evidence packs — without leaking secrets or paying monthly SaaS fees.</h1>
+        <p data-i18n="heroDesc">SnapProof captures your visible browser tab, burns irreversible pixel redactions, strips URL query tokens automatically, and exports a verifiable HTML + PNG + JSON ZIP pack in seconds.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pricing" data-i18n="ctaInstall">Add Free to Chrome</a>
+          <a class="btn btn-secondary" href="#pricing" data-i18n="ctaPro">Get Pro — $19 One-Time</a>
+        </div>
+        <div class="trust-bar">
+          <span data-i18n="trust1">Minimal permissions (activeTab + storage only)</span>
+          <span data-i18n="trust2">No account required</span>
+          <span data-i18n="trust3">Real rasterized redaction</span>
+          <span data-i18n="trust4">SHA-256 integrity manifest</span>
+        </div>
+
+        <div class="mock-card" aria-label="SnapProof workflow preview">
+          <div class="mock-top">
+            <span>evidence-pack-2026-12-11.zip</span>
+            <span>SHA-256 Verified · 0 External Requests</span>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-canvas">
+              <div class="mock-screen">
+                <div>GET https://app.example.com/billing/invoice</div>
+                <div style="margin-top:8px;color:#94a3b8;">Customer: <span class="redacted-bar">alice@acme.io</span> &nbsp; API Key: <span class="redacted-bar">sk_live_9821</span></div>
+                <div class="highlight-row">
+                  <strong style="color:#fda4af;">#1 Bug:</strong> Total calculation ignores tax exemption flag on checkout reload.
+                </div>
+              </div>
+            </div>
+            <div class="mock-meta">
+              <div class="kv">
+                <b>Sanitized URL (2 params stripped)</b>
+                <code>https://app.example.com/billing/invoice</code>
+              </div>
+              <div class="kv">
+                <b>Exported ZIP Contents</b>
+                <code>report.html · evidence-01.png · evidence.json · SHA256SUMS.txt</code>
+              </div>
+              <div class="kv">
+                <b>Privacy Guarantee</b>
+                <code>Original unredacted pixels never leave RAM or enter the ZIP.</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2 data-i18n="featTitle">Built for QA engineers, indie devs, and client agencies</h2>
+        <p class="section-sub" data-i18n="featSub">No bloated screen-recording cloud, no Jira lock-in, and zero chance of accidentally forwarding an unredacted layer or secret URL token.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="f1t">Irreversible Pixel Redaction</h3>
+            <p data-i18n="f1d">Solid redaction blocks are burned directly into the exported PNG bitmap. Exported ZIPs and saved drafts never retain the original unmasked screenshot or undo history.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f2t">Auto URL Token Stripping</h3>
+            <p data-i18n="f2d">Query strings (?token=...) and hash fragments (#access_token=...) are stripped by default so you never leak auth links into bug trackers or client emails.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f3t">Offline Verifiable ZIP Report</h3>
+            <p data-i18n="f3d">Generates a self-contained, XSS-escaped report.html (zero external scripts/fonts), redacted PNGs, structured evidence.json, and SHA256SUMS.txt.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f4t">Minimal Browser Permissions</h3>
+            <p data-i18n="f4d">Only requests activeTab and storage. Runs strictly when you click capture—never reads pages in the background, never touches cookies or network traffic.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f5t">Crash-Safe Local Drafts</h3>
+            <p data-i18n="f5d">Sanitized session evidence is persisted locally in IndexedDB, surviving browser restarts and Manifest V3 service worker sleep cycles.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f6t">Offline Ed25519 Pro License</h3>
+            <p data-i18n="f6d">Pay once, receive your cryptographically signed offline license key by email, and unlock Pro permanently for v1.x—even in air-gapped environments.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <h2 data-i18n="priceTitle">Simple pricing. Zero subscriptions.</h2>
+        <p class="section-sub" data-i18n="priceSub">Start free forever for single bug captures. Upgrade once when you need multi-step client evidence packs and custom templates.</p>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <h3>Free</h3>
+            <div class="price">$0 <small>forever</small></div>
+            <ul class="checklist">
+              <li>Visible tab capture on demand</li>
+              <li>Real pixel-burned redaction &amp; annotations</li>
+              <li>Auto URL query &amp; fragment stripping</li>
+              <li>Single-item ZIP export (HTML + PNG + JSON + SHA-256)</li>
+              <li>100% offline, no watermark on your screenshots</li>
+            </ul>
+            <a class="btn btn-secondary" href="https://chromewebstore.google.com/" target="_blank" rel="noopener">Install from Chrome Web Store</a>
+          </div>
+          <div class="price-card featured">
+            <h3>Pro License (v1.x)</h3>
+            <div class="price">$19 <small>one-time payment</small></div>
+            <ul class="checklist">
+              <li>Everything in Free</li>
+              <li>Multi-evidence Session Packs (up to 20 captures per report ZIP)</li>
+              <li>Client Sign-off &amp; Security Triage report templates</li>
+              <li>Custom agency/team report header branding</li>
+              <li>One-click GitHub / Jira / Linear Markdown report copy</li>
+              <li>Offline Ed25519 license key — works without internet or login</li>
+            </ul>
+            <a class="btn btn-primary" href="#checkout" id="buyProBtn">Buy Pro License — $19</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="faq">
+          <details>
+            <summary>Does SnapProof upload any screenshots or metadata to a server?</summary>
+            <p>Never. SnapProof has zero backend servers and zero analytics telemetry. All capturing, pixel redaction, hashing, and ZIP packaging run 100% inside your local browser.</p>
+          </details>
+          <details>
+            <summary>How does the Pro license work if there is no cloud account?</summary>
+            <p>After purchasing, you receive an offline Ed25519-signed license key (SNAPPROOF-V1...) by email. Paste it once inside the extension to unlock all v1.x Pro features locally. You can re-import the same key if you switch computers.</p>
+          </details>
+          <details>
+            <summary>What is included in the one-time purchase?</summary>
+            <p>Permanent offline use of all v1.x releases and bug fixes. No recurring monthly subscription and no online kill-switch.</p>
+          </details>
+          <details>
+            <summary>Can it capture chrome:// pages or DRM-protected video?</summary>
+            <p>Browser security rules block extensions from capturing internal chrome:// or edge:// pages and certain protected media frames. SnapProof detects this cleanly and also lets you drop/paste a local image into the workspace for redaction and packaging.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 SnapProof · Privacy-first offline QA tooling</div>
+      <div>
+        <a href="privacy.html">Privacy Policy</a> ·
+        <a href="terms.html">Terms of Service</a> ·
+        <a href="refund.html">Refund Policy</a> ·
+        <a href="resend.html">Lost your Pro key?</a> ·
+        <a href="#pricing">Pricing</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const zh = {
+      navFeatures: "核心功能",
+      navPricing: "价格",
+      navPrivacy: "隐私政策",
+      pill: "100% 离线 Chrome / Edge 扩展 · 零云端上传",
+      heroTitle: "一键交付干净脱敏的网页缺陷证据包——不泄密，不交月费。",
+      heroDesc: "SnapProof 仅在你点击时截取当前可见视口，将打码永久烧录进像素、自动剥离地址栏敏感参数，并离线导出带 SHA-256 校验的 HTML + PNG + JSON 证据 ZIP 包。",
+      ctaInstall: "免费安装 Chrome 扩展",
+      ctaPro: "买断 Pro 版 — $19 一次性",
+      trust1: "极简权限（仅 activeTab + storage）",
+      trust2: "免注册免登录",
+      trust3: "真·像素级不可逆打码",
+      trust4: "SHA-256 防篡改清单",
+      featTitle: "专为 QA、独立开发者与外包交付团队打造",
+      featSub: "告别强制云同步、强绑 Jira 与按月扣费的臃肿录屏插件，杜绝在缺陷截图中意外泄露客户信息或 URL Token。",
+      f1t: "真·像素级不可逆打码",
+      f1d: "实色遮罩直接光栅化烧录进导出 PNG，导出 ZIP 与持久化草稿绝不夹带未打码原图或撤销图层。",
+      f2t: "URL 敏感参数自动剥离",
+      f2d: "默认自动清除 ?token=... 与 #hash 片段，防止在工单或客户邮件中意外泄露认证链接。",
+      f3t: "离线可复核专业 ZIP 报告",
+      f3d: "自动生成零外链、严格防 XSS 转义的 report.html、脱敏截图、结构化 evidence.json 与 SHA256SUMS.txt。",
+      f4t: "最小浏览器权限原则",
+      f4d: "仅申请 activeTab 与 storage，绝不后台静默读网页，不读取 Cookie，不抓包，零外网统计上报。",
+      f5t: "抗休眠本地脱敏草稿",
+      f5d: "已脱敏会话证据本地持久化于 IndexedDB，浏览器重启或 MV3 Service Worker 休眠后自动恢复。",
+      f6t: "Ed25519 离线买断授权",
+      f6d: "一次付费拿到加密签名离线密钥，无需云端账号，断网环境照常永久使用 v1.x 全部 Pro 功能。",
+      priceTitle: "透明买断，拒绝订阅疲劳",
+      priceSub: "单条缺陷留证永久免费；需要多图合并会话包与专业交付模板时再一次性升级。",
+    };
+    const en = {};
+    document.querySelectorAll("[data-i18n]").forEach((el) => { en[el.dataset.i18n] = el.textContent; });
+    let lang = "en";
+    const btn = document.getElementById("langToggle");
+    btn.addEventListener("click", () => {
+      lang = lang === "en" ? "zh" : "en";
+      const dict = lang === "zh" ? zh : en;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+      });
+      btn.textContent = lang === "en" ? "中文" : "EN";
+    });
+  </script>
+</body>
+</html>

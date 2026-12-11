@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resend Pro License Key — SnapProof</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #253047;
+      --text: #eef2f9;
+      --muted: #9aa7bd;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    }
+    .card {
+      width: 100%; max-width: 460px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 28px;
+    }
+    a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    h1 { margin: 12px 0 6px; font-size: 1.5rem; }
+    p { margin: 0 0 20px; color: var(--muted); font-size: 0.93rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 0.95rem; margin-bottom: 16px;
+    }
+    button {
+      width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: var(--accent); color: #051320; font-weight: 700; font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg {
+      margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none;
+    }
+    .msg.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); color: #86efac; }
+    .msg.err { display: block; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a href="index.html">← Back to SnapProof</a>
+    <h1>Resend Offline Pro Key</h1>
+    <p>Enter your Gumroad Order ID (or Sale ID) and the email used at checkout. If the order is active and matches, we will re-send your offline <code>SNAPPROOF-V1...</code> license key to your inbox.</p>
+
+    <form id="resendForm">
+      <label for="orderId">Gumroad Order ID / Sale ID</label>
+      <input id="orderId" name="order_id" type="text" required placeholder="e.g. 123456789" autocomplete="off" />
+
+      <label for="email">Purchase Email</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+
+      <button id="submitBtn" type="submit">Email My License Key</button>
+    </form>
+
+    <div id="statusBox" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // Replace with your deployed Cloudflare Worker origin before publishing, e.g. https://snapproof-issuer.yourname.workers.dev
+    const ISSUER_ENDPOINT = "{{WORKER_URL}}/resend";
+    const form = document.getElementById("resendForm");
+    const btn = document.getElementById("submitBtn");
+    const box = document.getElementById("statusBox");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      box.className = "msg";
+      box.textContent = "";
+
+      if (ISSUER_ENDPOINT.includes("{{WORKER_URL}}")) {
+        box.className = "msg err";
+        box.textContent = "Resend endpoint is not configured yet. Please reply to your Gumroad receipt email for support.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      try {
+        const res = await fetch(ISSUER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order_id: document.getElementById("orderId").value.trim(),
+            email: document.getElementById("email").value.trim(),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429) {
+          box.className = "msg err";
+          box.textContent = "Too many requests. Please wait a bit before trying again.";
+        } else if (res.ok) {
+          box.className = "msg ok";
+          box.textContent = data.message || "If the order and email match an active purchase, your offline license key has been sent to your inbox.";
+        } else {
+          box.className = "msg err";
+          box.textContent = data.error || "Unable to process request right now. Please try again later.";
+        }
+      } catch {
+        box.className = "msg err";
+        box.textContent = "Network error. Please try again later.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Email My License Key";
+      }
+    });
+  </script>
+</body>
+</html>
